@@ -29,13 +29,18 @@ final class WindowManager {
                 identifier: "main",
                 autosaveName: "NVMeMonitorMainV2",
                 size: WindowManager.defaultMainContentSize(),
-                styleMask: [.titled, .closable, .miniaturizable, .resizable]
+                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                closesOnEscape: true
             ),
             content: RootView().environment(AppModel.shared)
         )
         window.contentMinSize = NSSize(width: 820, height: 560)
         mainWindow = window
         present(window)
+    }
+
+    func closeMain() {
+        mainWindow?.performClose(nil)
     }
 
     func showSettings() {
@@ -78,15 +83,27 @@ final class WindowManager {
         let autosaveName: String
         let size: CGSize
         let styleMask: NSWindow.StyleMask
+        /// Closes on Escape, matching the standard macOS panel-dismiss
+        /// convention. `cancelOperation(_:)` is the responder-chain fallback
+        /// for Escape, so this fires regardless of which SwiftUI subview
+        /// (e.g. the sidebar list) currently holds first responder.
+        var closesOnEscape: Bool = false
     }
 
     private func makeWindow<Content: View>(_ spec: WindowSpec, content: Content) -> NSWindow {
-        let window = NSWindow(
-            contentRect: NSRect(origin: .zero, size: spec.size),
-            styleMask: spec.styleMask,
-            backing: .buffered,
-            defer: false
-        )
+        let window = spec.closesOnEscape
+            ? EscapeClosableWindow(
+                contentRect: NSRect(origin: .zero, size: spec.size),
+                styleMask: spec.styleMask,
+                backing: .buffered,
+                defer: false
+            )
+            : NSWindow(
+                contentRect: NSRect(origin: .zero, size: spec.size),
+                styleMask: spec.styleMask,
+                backing: .buffered,
+                defer: false
+            )
         window.title = spec.title
         window.identifier = NSUserInterfaceItemIdentifier(spec.identifier)
         window.contentView = NSHostingView(rootView: content)
@@ -97,5 +114,18 @@ final class WindowManager {
         window.setFrameAutosaveName(spec.autosaveName)
         _ = window.setFrameUsingName(spec.autosaveName)
         return window
+    }
+}
+
+/// A plain window whose Escape key closes it.
+///
+/// `cancelOperation(_:)` is the AppKit action Escape resolves to when no
+/// first responder along the chain claims it first (e.g. a text field
+/// cancelling an in-progress edit) - overriding it here is the standard,
+/// responder-chain-correct way to make Escape dismiss a window regardless of
+/// which SwiftUI subview currently holds first responder.
+private final class EscapeClosableWindow: NSWindow {
+    override func cancelOperation(_ sender: Any?) {
+        performClose(sender)
     }
 }
