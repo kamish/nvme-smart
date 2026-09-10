@@ -1,0 +1,33 @@
+included:
+  - Sources
+
+excluded:
+  - .build
+  - build
+
+# CNVMeSMART is C, not Swift; nothing to lint there but keep it excluded
+# explicitly in case shims/headers grow a .swift file later.
+  - Sources/CNVMeSMART
+
+opt_in_rules:
+  - empty_count
+  - closure_spacing
+  - contains_over_first_not_nil
+  - fatal_error_message
+  - force_unwrapping
+  - redundant_type_annotation
+  - unneeded_parentheses_in_closure_argument
+
+disabled_rules:
+  - todo
+
+line_length:
+  warning: 160
+  error: 220
+
+identifier_name:
+  min_length:
+    warning: 2
+  excluded:
+    - id
+    - db
