@@ -15,6 +15,14 @@ macOS has no built-in way to watch how fast an internal NVMe drive is wearing ou
 - **Export/import**: CSV export of the full history, standalone `.sqlite` export, and import to merge a previous export back in.
 - **Multi-device aware**: discovers every whole-disk NVMe device that exposes the SMART interface (external synthesized/APFS volumes are de-duplicated against their physical parent).
 
+## Screenshots
+
+Populated with synthetic sample data generated via `NVMeProbe seed` — no real device identity or personal file paths.
+
+| Overview | Attribute detail | Settings |
+| --- | --- | --- |
+| ![Overview](docs/screenshots/overview.png) | ![Attribute detail](docs/screenshots/attribute-detail.png) | ![Settings](docs/screenshots/settings.png) |
+
 ## How it works
 
 - `CNVMeSMART` — a small C shim over IOKit that issues the NVMe SMART/Health log page (log page `02h`) read.
