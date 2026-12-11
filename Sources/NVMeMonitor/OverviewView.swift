@@ -114,7 +114,7 @@ struct OverviewView: View {
         ChartCard(
             title: "Cumulative written",
             subtitle: writtenSeries.currentLevel.map {
-                "Total counter value, \(Format.terabytes($0 * tbPerDataUnit)) now"
+                "Total counter value, \(Format.terabytes($0)) now"
             } ?? "No samples in selected range",
             series: writtenSeries,
             range: model.range,
